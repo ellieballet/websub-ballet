@@ -95,18 +95,61 @@ def parse_sidecar_txt(txt_path: Path) -> dict:
     """
     解析与字幕同名的 .txt 文件：
     - 任意行中的 http(s):// 链接都会自动提取进 videoUrls（支持直接粘贴 B 站/YouTube 分享文案）
-    - 支持可选前缀：标题:/title:、分类:/category:、备注:/notes:、标签:/tags:
+    - 如果粘贴的是“视频名 + 链接”（如 B 站分享文案），会自动把前面的视频名称提取进 videoTitles
+    - 支持可选前缀：标题:/title:、视频名称:/视频名:/videoTitle:、分类:/category:、备注:/notes:、标签:/tags:
     """
-    result = {"title": "", "category": "", "notes": "", "tags": [], "videoUrls": []}
+    result = {
+        "title": "",
+        "category": "",
+        "notes": "",
+        "tags": [],
+        "videoTitles": [],
+        "videoUrls": [],
+    }
     if not txt_path.exists() or not txt_path.is_file():
         return result
 
     text = decode_text(txt_path.read_bytes())
     seen_urls: set[str] = set()
+    seen_video_titles: set[str] = set()
+
+    def add_video_title(val: str) -> None:
+        cleaned = val.strip().strip("】]").strip()
+        # 如果开头有配对的【但结尾的】被去掉了，补回【】或保留原文
+        if cleaned.startswith("【") and "】" not in cleaned:
+            cleaned = cleaned + "】"
+        if cleaned and cleaned not in seen_video_titles:
+            seen_video_titles.add(cleaned)
+            result["videoTitles"].append(cleaned)
 
     for raw_line in text.splitlines():
         line = raw_line.strip()
         if not line or line.startswith("#"):
+            continue
+
+        # 解析可选键值对
+        kv_match = re.match(
+            r"^(标题|title|视频名称|视频名|视频标题|videoTitle|videoTitles|分类|舞者|category|备注|说明|notes|标签|tags)\s*[:：]\s*(.+)$",
+            line,
+            re.IGNORECASE,
+        )
+        if kv_match:
+            key = kv_match.group(1).lower()
+            val = kv_match.group(2).strip()
+            if key in ("标题", "title"):
+                result["title"] = val
+            elif key in ("视频名称", "视频名", "视频标题", "videotitle", "videotitles"):
+                # 保留用户写的原始视频名称（含【】）
+                v_clean = val.strip()
+                if v_clean and v_clean not in seen_video_titles:
+                    seen_video_titles.add(v_clean)
+                    result["videoTitles"].append(v_clean)
+            elif key in ("分类", "舞者", "category"):
+                result["category"] = val
+            elif key in ("备注", "说明", "notes"):
+                result["notes"] = val
+            elif key in ("标签", "tags"):
+                result["tags"] = [t.strip() for t in re.split(r"[,，、\s]+", val) if t.strip()]
             continue
 
         # 提取行内所有网址
@@ -117,19 +160,14 @@ def parse_sidecar_txt(txt_path: Path) -> dict:
                 seen_urls.add(cleaned)
                 result["videoUrls"].append(cleaned)
 
-        # 解析可选键值对
-        kv_match = re.match(r"^(标题|title|分类|舞者|category|备注|说明|notes|标签|tags)\s*[:：]\s*(.+)$", line, re.IGNORECASE)
-        if kv_match:
-            key = kv_match.group(1).lower()
-            val = kv_match.group(2).strip()
-            if key in ("标题", "title"):
-                result["title"] = val
-            elif key in ("分类", "舞者", "category"):
-                result["category"] = val
-            elif key in ("备注", "说明", "notes"):
-                result["notes"] = val
-            elif key in ("标签", "tags"):
-                result["tags"] = [t.strip() for t in re.split(r"[,，、\s]+", val) if t.strip()]
+        # 若该行既包含网址又包含描述文本（如直接粘贴 B 站分享文案），自动提取视频名称
+        if urls_in_line:
+            rest = URL_RE.sub("", line).strip()
+            # 去掉外层多余的孤立结尾括号（B 站复制分享文案常见 `【xxx】xxx】 https://...`）
+            if rest.endswith("】") and rest.count("】") > rest.count("【"):
+                rest = rest[:-1].strip()
+            if rest and len(rest) >= 2:
+                add_video_title(rest)
 
     return result
 
@@ -210,6 +248,16 @@ def build_index(meta: dict) -> list[dict]:
         notes = override.get("notes") or sidecar["notes"] or ""
         tags = override.get("tags") or sidecar["tags"] or []
 
+        # 合并 .txt 与 catalog-meta.json 中的视频名称并去重
+        merged_video_titles: list[str] = []
+        raw_override_vtitles = override.get("videoTitles") or override.get("videoTitle") or []
+        if isinstance(raw_override_vtitles, str):
+            raw_override_vtitles = [raw_override_vtitles]
+        for vt in list(sidecar["videoTitles"]) + list(raw_override_vtitles):
+            vt_s = str(vt).strip()
+            if vt_s and vt_s not in merged_video_titles:
+                merged_video_titles.append(vt_s)
+
         # 合并 .txt 与 catalog-meta.json 中的视频链接并去重
         merged_urls: list[str] = []
         raw_override_urls = override.get("videoUrls") or []
@@ -234,6 +282,7 @@ def build_index(meta: dict) -> list[dict]:
                 "sizeBytes": stat.st_size,
                 "updatedAt": mtime,
                 "path": rel_posix,
+                "videoTitles": merged_video_titles,
                 "videoUrls": merged_urls,
                 "notes": notes,
                 "tags": tags,

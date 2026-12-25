@@ -2,7 +2,7 @@
   "name": "Ellie Ballet Subtitles",
   "owner": "ellieballet",
   "repo": "https://github.com/ellieballet/websub-ballet",
-  "updatedAt": "2026-12-26 01:22",
+  "updatedAt": "2026-12-26 01:33",
   "count": 2,
   "items": [
     {
@@ -15,6 +15,9 @@
       "sizeBytes": 20939,
       "updatedAt": "2026-12-25",
       "path": "subtitles/maria-alexandrova/2009-ticket-to-bolshoi-alexandrova-中文精排.ass",
+      "videoTitles": [
+        "【如此萌的A姐】Ticket to the Bolshoi 2009 Maria Alexandrova"
+      ],
       "videoUrls": [
         "https://www.bilibili.com/video/BV1jxBVB4EJ9/"
       ],
@@ -31,6 +34,9 @@
       "sizeBytes": 19681,
       "updatedAt": "2026-12-25",
       "path": "subtitles/svetlana-lunkina/2009-ticket-to-bolshoi-lunkina-中文精排.ass",
+      "videoTitles": [
+        "Svetlana Lunkina 2009 Ticket to Bolshoi"
+      ],
       "videoUrls": [
         "https://www.bilibili.com/video/BV1Y84y1P7wM/"
       ],

@@ -212,6 +212,16 @@
       font-weight: 600;
       word-break: break-word;
     }
+    .sub-video-title {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.5);
+      border-left: 2px solid #3b82f6;
+      padding: 4px 8px;
+      border-radius: 4px;
+      word-break: break-word;
+    }
     .sub-notes {
       margin-top: 5px;
       font-size: 12.5px;
@@ -334,7 +344,7 @@
       </div>
 
       <div class="toolbar">
-        <input id="searchInput" class="search-box" type="search" placeholder="搜索剧目、舞者、文件名或备注..." />
+        <input id="searchInput" class="search-box" type="search" placeholder="搜索视频名称、舞者、剧目，或直接粘贴视频链接 / BV号..." />
       </div>
 
       <div id="categoryBar" class="cat-bar"></div>
@@ -388,13 +398,59 @@
         });
       }
 
+      function normalizeSearchText(str) {
+        return String(str || '')
+          .toLowerCase()
+          .replace(/[【】\[\]()（）《》<>「」『』.,，。:：;；!！?？\-_—/|]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function matchesQuery(item, rawQuery) {
+        const q = String(rawQuery || '').trim();
+        if (!q) return true;
+
+        const qLower = q.toLowerCase();
+        const urlList = Array.isArray(item.videoUrls) ? item.videoUrls : [];
+        const vTitleList = Array.isArray(item.videoTitles) ? item.videoTitles : [];
+
+        // 1. 直接匹配 BV 号或链接（用户粘贴完整 B 站分享文案也能命中）
+        const qBv = q.match(/BV[0-9A-Za-z]+/i);
+        if (qBv && urlList.some((u) => u.toLowerCase().includes(qBv[0].toLowerCase()))) {
+          return true;
+        }
+        const qYt = q.match(/(?:v=|youtu\.be\/)([0-9A-Za-z_-]{6,})/i);
+        if (qYt && urlList.some((u) => u.includes(qYt[1]))) {
+          return true;
+        }
+
+        const rawHaystack = [
+          item.title || '',
+          ...vTitleList,
+          ...urlList,
+          item.category || '',
+          item.filename || '',
+          item.notes || '',
+          ...(item.tags || [])
+        ].join(' ').toLowerCase();
+
+        if (rawHaystack.includes(qLower)) return true;
+
+        // 2. 去掉网址和标点后按分词匹配（支持乱序关键词、忽略【】符号差异）
+        const cleanQuery = normalizeSearchText(q.replace(/https?:\/\/\S+/gi, ' '));
+        if (!cleanQuery) return false;
+        const normHaystack = normalizeSearchText(rawHaystack);
+        if (normHaystack.includes(cleanQuery)) return true;
+
+        const tokens = cleanQuery.split(' ').filter(Boolean);
+        return tokens.length > 0 && tokens.every((tk) => normHaystack.includes(tk));
+      }
+
       function renderList() {
-        const kw = (searchInput.value || '').trim().toLowerCase();
+        const kw = (searchInput.value || '').trim();
         const filtered = allItems.filter((item) => {
           if (activeCategory !== 'ALL' && item.category !== activeCategory) return false;
-          if (!kw) return true;
-          const text = `${item.title || ''} ${item.category || ''} ${item.filename || ''} ${item.notes || ''} ${(item.tags || []).join(' ')}`.toLowerCase();
-          return text.includes(kw);
+          return matchesQuery(item, kw);
         });
 
         subtitleGrid.textContent = '';
@@ -417,6 +473,13 @@
           title.className = 'sub-title';
           title.textContent = item.title || item.filename;
           top.appendChild(title);
+
+          if (Array.isArray(item.videoTitles) && item.videoTitles.length > 0) {
+            const vBox = document.createElement('div');
+            vBox.className = 'sub-video-title';
+            vBox.textContent = '对应视频：' + item.videoTitles.join(' / ');
+            top.appendChild(vBox);
+          }
 
           if (item.notes) {
             const notes = document.createElement('div');

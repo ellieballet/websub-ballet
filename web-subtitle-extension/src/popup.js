@@ -347,8 +347,48 @@
     }
   }
 
+  function normalizeSearchText(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/[【】\[\]()（）《》<>「」『』.,，。:：;；!！?？\-_—/|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function matchesLibraryQuery(item, rawQuery) {
+    const q = String(rawQuery || '').trim();
+    if (!q) return true;
+    const urlList = Array.isArray(item.videoUrls) ? item.videoUrls : [];
+    const vTitleList = Array.isArray(item.videoTitles) ? item.videoTitles : [];
+
+    const qBv = q.match(/BV[0-9A-Za-z]+/i);
+    if (qBv && urlList.some((u) => u.toLowerCase().includes(qBv[0].toLowerCase()))) {
+      return true;
+    }
+
+    const rawHaystack = [
+      item.title || '',
+      ...vTitleList,
+      ...urlList,
+      item.category || '',
+      item.filename || '',
+      item.notes || '',
+      ...(item.tags || [])
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    if (rawHaystack.includes(q.toLowerCase())) return true;
+    const cleanQuery = normalizeSearchText(q.replace(/https?:\/\/\S+/gi, ' '));
+    if (!cleanQuery) return false;
+    const normHaystack = normalizeSearchText(rawHaystack);
+    if (normHaystack.includes(cleanQuery)) return true;
+    const tokens = cleanQuery.split(' ').filter(Boolean);
+    return tokens.length > 0 && tokens.every((tk) => normHaystack.includes(tk));
+  }
+
   function renderLibraryList() {
-    const keyword = (ui.libSearch.value || '').trim().toLowerCase();
+    const keyword = (ui.libSearch.value || '').trim();
     const enriched = catalogItems.map((item) => ({
       item,
       matched: isItemMatchedToCurrentTab(item)
@@ -359,9 +399,7 @@
 
     const filtered = enriched.filter(({ item }) => {
       if (selectedCategory !== 'ALL' && item.category !== selectedCategory) return false;
-      if (!keyword) return true;
-      const haystack = `${item.title || ''} ${item.category || ''} ${item.filename || ''} ${item.notes || ''} ${(item.tags || []).join(' ')}`.toLowerCase();
-      return haystack.includes(keyword);
+      return matchesLibraryQuery(item, keyword);
     });
 
     // Sort matched items to the very top
