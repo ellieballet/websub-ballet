@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebSub 网页外挂字幕</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-badge">CC</span>
+        <div>
+          <div class="brand-title-row">
+            <h1>WebSub 外挂字幕</h1>
+            <span id="versionTag" class="version-tag">v1.1.0</span>
+          </div>
+          <div id="videoStatus" class="status-line">正在检测页面视频...</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnSwitchVideo" class="icon-btn" title="切换当前视频源" hidden>⇄</button>
+        <button id="btnRescan" class="icon-btn" title="重新扫描页面视频">↻</button>
+      </div>
+    </header>
+
+    <!-- Update Banner (auto-shown when remote version > local version) -->
+    <div id="updateBanner" class="update-banner" hidden>
+      <div class="update-info">
+        <div id="updateTitle" class="update-title">发现新版本</div>
+        <div id="updateNotes" class="update-notes"></div>
+      </div>
+      <div class="update-actions">
+        <a id="btnUpdateDownload" class="update-btn" href="#" target="_blank" rel="noopener">下载新版</a>
+        <button id="btnDismissUpdate" class="update-close" title="暂不提醒">×</button>
+      </div>
+    </div>
+
+    <!-- Main Tabs -->
+    <nav class="main-tabs" role="tablist">
+      <button class="main-tab active" data-tab="control" role="tab">本地与样式</button>
+      <button class="main-tab" data-tab="library" role="tab">
+        在线字幕库
+        <span id="libMatchDot" class="match-dot" hidden>匹配</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: Local & Controls ==================== -->
+    <div id="tabControl" class="tab-panel">
+      <!-- Frame Selector (shown only when multiple video frames exist) -->
+      <div id="frameSelectorRow" class="card compact-row" hidden>
+        <span class="label">视频框架</span>
+        <select id="frameSelect" class="select"></select>
+      </div>
+
+      <!-- Subtitle Loader -->
+      <section class="card">
+        <div id="dropZone" class="drop-zone">
+          <div class="drop-zone-main">
+            <button id="btnPickFile" class="primary-btn">选择本地字幕文件</button>
+            <div class="drop-hint">或直接将 .srt / .vtt / .ass / .ssa 拖到这里（或拖到视频画面上）</div>
+          </div>
+        </div>
+
+        <div id="loadedFileBar" class="loaded-bar" hidden>
+          <div class="loaded-info">
+            <div class="loaded-name" id="loadedName">未加载</div>
+            <div class="loaded-meta" id="loadedMeta"></div>
+          </div>
+          <button id="btnClearSub" class="danger-ghost-btn" title="移除当前字幕">清除</button>
+        </div>
+      </section>
+
+      <!-- Quick Toggles -->
+      <section class="card toggles-grid">
+        <label class="toggle-chip">
+          <input type="checkbox" id="chkVisible" checked />
+          <span>显示字幕</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="chkMiniBar" />
+          <span>网页悬浮条</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="chkDragLock" />
+          <span>锁定位置</span>
+        </label>
+      </section>
+
+      <!-- Time Sync Offset -->
+      <section class="card">
+        <div class="section-head">
+          <span class="section-title">时间轴偏移微调</span>
+          <button id="btnOffsetReset" class="link-btn">重置 0.0s</button>
+        </div>
+        <div class="offset-controls">
+          <button class="step-btn" data-delta="-2">-2s</button>
+          <button class="step-btn" data-delta="-0.5">-0.5s</button>
+          <button class="step-btn" data-delta="-0.1">-0.1s</button>
+          <input id="offsetInput" class="offset-input" type="number" step="0.1" value="0.0" title="单位：秒（正数提前出现，负数延后出现）" />
+          <button class="step-btn" data-delta="0.1">+0.1s</button>
+          <button class="step-btn" data-delta="0.5">+0.5s</button>
+          <button class="step-btn" data-delta="2">+2s</button>
+        </div>
+        <div class="helper-note">正值让字幕更早出现（追上画面），负值让字幕延后出现</div>
+      </section>
+
+      <!-- Bilingual Mode -->
+      <section class="card">
+        <div class="section-head">
+          <span class="section-title">双语显示控制</span>
+          <span id="bilingualBadge" class="pill" hidden>检测到双语</span>
+        </div>
+        <div class="segmented" id="bilingualGroup">
+          <button class="seg-btn active" data-mode="bilingual">双语</button>
+          <button class="seg-btn" data-mode="zh">仅中文</button>
+          <button class="seg-btn" data-mode="foreign">仅外语</button>
+        </div>
+        <div class="control-row mt-8">
+          <span class="label">外语行比例</span>
+          <input type="range" id="rngSecondaryScale" min="60" max="100" step="2" value="82" />
+          <span id="valSecondaryScale" class="val">82%</span>
+        </div>
+      </section>
+
+      <!-- Appearance & ASS -->
+      <section class="card">
+        <div class="section-head">
+          <span class="section-title">样式与位置</span>
+          <button id="btnResetPos" class="link-btn">重置位置</button>
+        </div>
+
+        <label class="switch-row" id="assNativeRow">
+          <div>
+            <div class="switch-title">沿用 ASS / SSA 原生排版与特效</div>
+            <div class="switch-sub">支持多图层定位、渐变与配色；关闭后套用下方统一样式</div>
+          </div>
+          <input type="checkbox" id="chkAssNative" checked />
+        </label>
+
+        <div class="control-row">
+          <span class="label">字号大小</span>
+          <input type="range" id="rngFontSize" min="14" max="56" step="1" value="28" />
+          <span id="valFontSize" class="val">28px</span>
+        </div>
+
+        <div class="control-row">
+          <span class="label">最大宽度</span>
+          <input type="range" id="rngMaxWidth" min="50" max="98" step="2" value="94" />
+          <span id="valMaxWidth" class="val">94%</span>
+        </div>
+
+        <div class="control-row">
+          <span class="label">描边粗细</span>
+          <input type="range" id="rngStroke" min="0" max="5" step="0.5" value="2" />
+          <span id="valStroke" class="val">2px</span>
+        </div>
+
+        <div class="control-row">
+          <span class="label">背景透明度</span>
+          <input type="range" id="rngBgOpacity" min="0" max="100" step="5" value="58" />
+          <span id="valBgOpacity" class="val">58%</span>
+        </div>
+
+        <div class="color-row">
+          <label class="color-item">
+            <span>主字幕</span>
+            <input type="color" id="clrText" value="#ffffff" />
+          </label>
+          <label class="color-item">
+            <span>外语行</span>
+            <input type="color" id="clrSecondary" value="#e2e8f0" />
+          </label>
+          <label class="color-item">
+            <span>背景色</span>
+            <input type="color" id="clrBg" value="#000000" />
+          </label>
+        </div>
+
+        <div class="control-row mt-8">
+          <span class="label">字幕字体</span>
+          <select id="selFontFamily" class="select">
+            <option value='"Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif'>微软雅黑 / 苹方（默认）</option>
+            <option value='"Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif'>思源黑体</option>
+            <option value='"SimSun", "Songti SC", "Noto Serif SC", serif'>宋体 / 衬线体</option>
+            <option value='"KaiTi", "Kaiti SC", serif'>楷体</option>
+            <option value='system-ui, -apple-system, sans-serif'>系统默认无衬线</option>
+          </select>
+        </div>
+
+        <div class="helper-note mt-6">
+          提示：未锁定位置时，直接用鼠标拖拽视频画面上的字幕即可调整位置（当前 X:<span id="valPosX">50</span>% Y:<span id="valPosY">91</span>%）
+        </div>
+      </section>
+
+      <!-- Shortcuts -->
+      <section class="card">
+        <div class="section-head">
+          <span class="section-title">页面快捷键</span>
+          <label class="mini-switch">
+            <input type="checkbox" id="chkShortcuts" checked />
+            <span>启用</span>
+          </label>
+        </div>
+        <div class="shortcut-grid">
+          <div><kbd>Alt</kbd>+<kbd>H</kbd> 显示/隐藏</div>
+          <div><kbd>Alt</kbd>+<kbd>B</kbd> 切换双语</div>
+          <div><kbd>Alt</kbd>+<kbd>,</kbd>/<kbd>.</kbd> 偏移 ±0.5s</div>
+          <div><kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>,</kbd>/<kbd>.</kbd> ±0.1s</div>
+          <div><kbd>Alt</kbd>+<kbd>0</kbd> 重置偏移</div>
+          <div><kbd>Alt</kbd>+<kbd>M</kbd> 全屏悬浮条</div>
+          <div><kbd>Alt</kbd>+<kbd>L</kbd> 锁定/解锁拖拽</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: Online Subtitle Library ==================== -->
+    <div id="tabLibrary" class="tab-panel" hidden>
+      <section class="card">
+        <div class="lib-search-row">
+          <input id="libSearch" class="search-input" type="search" placeholder="搜索剧目、舞者、文件名..." />
+          <button id="btnLibRefresh" class="icon-btn" title="刷新在线字幕库并检查更新">↻</button>
+        </div>
+
+        <div id="libCategoryBar" class="cat-bar"></div>
+        <div id="libStatus" class="lib-status">正在加载在线字幕库...</div>
+
+        <div id="libList" class="lib-list"></div>
+      </section>
+
+      <section class="card lib-footer-card">
+        <div class="lib-footer-links">
+          <a id="linkOnlineSite" class="link-btn" href="https://ellieballet.github.io/websub-ballet/" target="_blank" rel="noopener">打开在线字幕站 ↗</a>
+          <a id="linkReleases" class="link-btn" href="https://github.com/ellieballet/websub-ballet/releases/latest" target="_blank" rel="noopener">检查插件新版 ↗</a>
+        </div>
+        <details class="source-details">
+          <summary>自定义字幕库源地址（可选）</summary>
+          <div class="source-edit-row">
+            <input id="inputRepoBase" class="search-input" type="url" placeholder="https://ellieballet.github.io/websub-ballet/" />
+            <button id="btnSaveRepoBase" class="mini-primary-btn">保存</button>
+          </div>
+          <div class="helper-note">默认对接 ellieballet 在线字幕库，支持替换为自定义镜像域名。</div>
+        </details>
+      </section>
+    </div>
+
+    <div id="footerNotice" class="footer-notice" hidden></div>
+  </div>
+
+  <script src="src/parser.js"></script>
+  <script src="src/popup.js"></script>
+</body>
+</html>

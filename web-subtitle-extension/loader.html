@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebSub - 选择本地字幕文件</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .panel {
+      width: 100%;
+      border: 2px dashed rgba(96, 165, 250, 0.55);
+      border-radius: 16px;
+      background: rgba(30, 41, 59, 0.78);
+      padding: 26px 20px;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .panel.drag-over {
+      border-color: #60a5fa;
+      background: rgba(37, 99, 235, 0.22);
+    }
+    h1 {
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+    p {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 16px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .status {
+      margin-top: 14px;
+      min-height: 20px;
+      font-size: 12.5px;
+      color: #93c5fd;
+    }
+    .status.ok { color: #4ade80; }
+    .status.err { color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div id="dropPanel" class="panel">
+    <h1>加载本地字幕到当前视频</h1>
+    <p>支持 SRT / VTT / ASS / SSA，自动识别 UTF-8 / GBK / 俄语编码</p>
+    <button id="btnChoose" class="btn">浏览本地字幕文件</button>
+    <input id="fileInput" type="file" accept=".srt,.vtt,.ass,.ssa,text/plain" hidden />
+    <div id="status" class="status">也可直接将字幕文件拖入此窗口</div>
+  </div>
+
+  <script src="src/parser.js"></script>
+  <script src="src/loader.js"></script>
+</body>
+</html>

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebSub 外挂字幕 &amp; 芭蕾字幕共享库 - ellieballet</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: rgba(30, 41, 59, 0.76);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent2: #6366f1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(59, 130, 246, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 0%, rgba(99, 102, 241, 0.18), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+    .logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 560px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn-primary {
+      text-decoration: none;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 11px;
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      transition: filter 0.15s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-secondary {
+      text-decoration: none;
+      background: rgba(15, 23, 42, 0.65);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .btn-secondary:hover { background: rgba(51, 65, 85, 0.65); }
+    .ver-pill {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .step-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.18);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .step-card h3 { font-size: 14.5px; margin-bottom: 4px; }
+    .step-card p { font-size: 12.5px; color: var(--muted); }
+    .section {
+      margin-top: 28px;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .meta-note {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-box:focus { border-color: #60a5fa; }
+    .cat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.7);
+      color: #cbd5e1;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .sub-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sub-title {
+      font-size: 15px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .sub-notes {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+    .tag.fmt { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+    .tag.bi { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .dl-btn {
+      text-decoration: none;
+      background: #2563eb;
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .dl-btn:hover { background: #1d4ed8; }
+    .vid-link {
+      text-decoration: none;
+      color: #93c5fd;
+      font-size: 12.5px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+    }
+    .vid-link:hover { background: rgba(59, 130, 246, 0.15); }
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    footer a { color: #93c5fd; text-decoration: none; }
+    code {
+      background: rgba(15, 23, 42, 0.85);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div>
+        <div class="hero-brand">
+          <span class="logo">CC</span>
+          <div>
+            <h1>WebSub 网页外挂字幕 &amp; 字幕共享库</h1>
+            <div style="font-size:12.5px;color:#93c5fd;">by ellieballet · 支持 SRT / VTT / ASS / SSA</div>
+          </div>
+        </div>
+        <p class="hero-sub">
+          在任意视频网站看视频时直接加载外挂字幕，自动同步播放进度、倍速与全屏。装好插件后，可在插件「在线字幕库」中直接搜索并一键加载本站持续更新的字幕！
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a id="btnDownloadExt" class="btn-primary" href="https://github.com/ellieballet/websub-ballet/releases/latest" target="_blank" rel="noopener">
+          下载 WebSub 插件
+          <span id="verPill" class="ver-pill">v1.1.0</span>
+        </a>
+        <a class="btn-secondary" href="https://github.com/ellieballet/websub-ballet" target="_blank" rel="noopener">
+          GitHub 仓库 ↗
+        </a>
+      </div>
+    </section>
+
+    <section class="steps">
+      <div class="step-card">
+        <span class="step-num">步骤 1</span>
+        <h3>下载并解压插件</h3>
+        <p>点击上方按钮下载最新版 <code>WebSub-v*.zip</code>，右键解压到本地任意固定文件夹。</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">步骤 2</span>
+        <h3>导入到 Chrome / Edge</h3>
+        <p>浏览器打开 <code>chrome://extensions/</code> 或 <code>edge://extensions/</code>，开启「开发者模式」，点「加载已解压的扩展程序」选中解压后的文件夹。</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">步骤 3</span>
+        <h3>一键看在线字幕或拖入本地字幕</h3>
+        <p>打开视频页面，点工具栏 <code>CC</code> 图标 → 切到「在线字幕库」一键加载，或直接把本地字幕文件拖到视频画面上。</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>在线字幕库</h2>
+        <div id="catalogSummary" class="meta-note">正在加载字幕目录...</div>
+      </div>
+
+      <div class="toolbar">
+        <input id="searchInput" class="search-box" type="search" placeholder="搜索剧目、舞者、文件名或备注..." />
+      </div>
+
+      <div id="categoryBar" class="cat-bar"></div>
+      <div id="subtitleGrid" class="grid"></div>
+      <div id="emptyBox" class="empty-state" hidden></div>
+    </section>
+
+    <footer>
+      持续更新中 · <a href="https://github.com/ellieballet/websub-ballet" target="_blank" rel="noopener">ellieballet/websub-ballet</a> · 仅分享原创/自制翻译字幕，不包含原视频文件
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      let allItems = [];
+      let activeCategory = 'ALL';
+
+      const verPill = document.getElementById('verPill');
+      const btnDownloadExt = document.getElementById('btnDownloadExt');
+      const catalogSummary = document.getElementById('catalogSummary');
+      const searchInput = document.getElementById('searchInput');
+      const categoryBar = document.getElementById('categoryBar');
+      const subtitleGrid = document.getElementById('subtitleGrid');
+      const emptyBox = document.getElementById('emptyBox');
+
+      function formatSize(bytes) {
+        if (!bytes) return '';
+        if (bytes < 1024) return bytes + ' B';
+        return (bytes / 1024).toFixed(1) + ' KB';
+      }
+
+      function encodePath(p) {
+        return String(p || '').split('/').map(encodeURIComponent).join('/');
+      }
+
+      function renderCategories() {
+        const cats = Array.from(new Set(allItems.map((i) => i.category).filter(Boolean)));
+        categoryBar.textContent = '';
+        if (cats.length === 0) return;
+
+        ['ALL', ...cats].forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.className = 'cat-btn' + (activeCategory === cat ? ' active' : '');
+          btn.textContent = cat === 'ALL' ? `全部 (${allItems.length})` : cat;
+          btn.addEventListener('click', () => {
+            activeCategory = cat;
+            renderCategories();
+            renderList();
+          });
+          categoryBar.appendChild(btn);
+        });
+      }
+
+      function renderList() {
+        const kw = (searchInput.value || '').trim().toLowerCase();
+        const filtered = allItems.filter((item) => {
+          if (activeCategory !== 'ALL' && item.category !== activeCategory) return false;
+          if (!kw) return true;
+          const text = `${item.title || ''} ${item.category || ''} ${item.filename || ''} ${item.notes || ''} ${(item.tags || []).join(' ')}`.toLowerCase();
+          return text.includes(kw);
+        });
+
+        subtitleGrid.textContent = '';
+        if (filtered.length === 0) {
+          emptyBox.hidden = false;
+          emptyBox.textContent =
+            allItems.length === 0
+              ? '字幕库正在陆续整理上传中，欢迎先安装 WebSub 插件或收藏本页~'
+              : '没有找到匹配的字幕，试试更换搜索关键词。';
+          return;
+        }
+        emptyBox.hidden = true;
+
+        for (const item of filtered) {
+          const card = document.createElement('article');
+          card.className = 'sub-card';
+
+          const top = document.createElement('div');
+          const title = document.createElement('div');
+          title.className = 'sub-title';
+          title.textContent = item.title || item.filename;
+          top.appendChild(title);
+
+          if (item.notes) {
+            const notes = document.createElement('div');
+            notes.className = 'sub-notes';
+            notes.textContent = item.notes;
+            top.appendChild(notes);
+          }
+
+          const tags = document.createElement('div');
+          tags.className = 'tags';
+          if (item.category) {
+            const t = document.createElement('span');
+            t.className = 'tag';
+            t.textContent = item.category;
+            tags.appendChild(t);
+          }
+          if (item.format) {
+            const t = document.createElement('span');
+            t.className = 'tag fmt';
+            t.textContent = String(item.format).toUpperCase();
+            tags.appendChild(t);
+          }
+          if (item.bilingual) {
+            const t = document.createElement('span');
+            t.className = 'tag bi';
+            t.textContent = '双语';
+            tags.appendChild(t);
+          }
+          if (item.sizeBytes) {
+            const t = document.createElement('span');
+            t.className = 'tag';
+            t.textContent = formatSize(item.sizeBytes);
+            tags.appendChild(t);
+          }
+          top.appendChild(tags);
+
+          const actions = document.createElement('div');
+          actions.className = 'card-actions';
+
+          const dl = document.createElement('a');
+          dl.className = 'dl-btn';
+          dl.href = encodePath(item.path);
+          dl.setAttribute('download', item.filename || '');
+          dl.textContent = '下载字幕';
+          actions.appendChild(dl);
+
+          if (Array.isArray(item.videoUrls) && item.videoUrls.length > 0) {
+            const vid = document.createElement('a');
+            vid.className = 'vid-link';
+            vid.href = item.videoUrls[0];
+            vid.target = '_blank';
+            vid.rel = 'noopener';
+            vid.textContent = '原视频链接 ↗';
+            actions.appendChild(vid);
+          }
+
+          card.append(top, actions);
+          subtitleGrid.appendChild(card);
+        }
+      }
+
+      searchInput.addEventListener('input', renderList);
+
+      fetch('version.json?t=' + Date.now())
+        .then((r) => (r.ok ? r.json() : null))
+        .then((v) => {
+          if (!v) return;
+          if (v.version) verPill.textContent = 'v' + v.version;
+          if (v.downloadUrl) btnDownloadExt.href = v.downloadUrl;
+        })
+        .catch(() => {});
+
+      fetch('index.json?t=' + Date.now())
+        .then((r) => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then((data) => {
+          allItems = Array.isArray(data.items) ? data.items : [];
+          catalogSummary.textContent = `共收录 ${allItems.length} 份字幕${data.updatedAt ? ' · 最近更新：' + data.updatedAt : ''}`;
+          renderCategories();
+          renderList();
+        })
+        .catch(() => {
+          catalogSummary.textContent = '字幕目录加载失败，请刷新重试';
+          emptyBox.hidden = false;
+          emptyBox.textContent = '暂时无法读取 index.json。';
+        });
+    })();
+  </script>
+</body>
+</html>
