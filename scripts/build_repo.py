@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """
 WebSub-Ballet 仓库自动化工具：
-1. 扫描 subtitles/ 下所有 .srt / .vtt / .ass / .ssa 字幕，结合 catalog-meta.json 自动生成 index.json
+1. 扫描 subtitles/ 下所有 .srt / .vtt / .ass / .ssa 字幕
+   - 自动读取同目录同名 .txt（里面直接粘贴视频网址或 B 站/YouTube 分享文案即可；也可选写 标题: / 分类: / 备注:）
+   - 同时兼容 catalog-meta.json 手动覆盖配置
+   - 生成 index.json
 2. 读取 web-subtitle-extension/manifest.json 版本号，更新 version.json
 3. 将 web-subtitle-extension/ 打包为 dist/WebSub-v{version}.zip（可直接上传至 GitHub Releases）
 """
@@ -10,8 +13,8 @@ from __future__ import annotations
 
 import datetime
 import json
-import os
 import re
+import urllib.parse
 import zipfile
 from pathlib import Path
 
@@ -30,6 +33,30 @@ SUPPORTED_EXTS = {".srt", ".vtt", ".ass", ".ssa"}
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 FOREIGN_RE = re.compile(r"[A-Za-z\u0400-\u04ff\u00c0-\u024f\u3040-\u30ff\uac00-\ud7af]")
 ASS_TAG_RE = re.compile(r"\{[^}]*\}")
+URL_RE = re.compile(r"https?://[^\s<>\"'\]）】》]+", re.IGNORECASE)
+SLUG_FOLDER_RE = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)*$")
+
+TRACKING_QUERY_KEYS = {
+    "share_source",
+    "vd_source",
+    "spm_id_from",
+    "from_spmid",
+    "buvid",
+    "is_story_h5",
+    "mid",
+    "p_from",
+    "share_medium",
+    "share_plat",
+    "share_session_id",
+    "share_tag",
+    "timestamp",
+    "unique_k",
+    "si",
+    "feature",
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+}
 
 
 def decode_text(raw: bytes) -> str:
@@ -41,7 +68,75 @@ def decode_text(raw: bytes) -> str:
     return raw.decode("utf-8", errors="ignore")
 
 
-def detect_bilingual(text: str, ext: str) -> bool:
+def clean_video_url(raw_url: str) -> str:
+    url = raw_url.strip().rstrip(".,;!?，。；！？)")
+    try:
+        parsed = urllib.parse.urlsplit(url)
+        if not parsed.scheme or not parsed.netloc:
+            return url
+        if parsed.query:
+            pairs = urllib.parse.parse_qsl(parsed.query, keep_blank_values=False)
+            kept = [(k, v) for k, v in pairs if k.lower() not in TRACKING_QUERY_KEYS]
+            new_query = urllib.parse.urlencode(kept)
+        else:
+            new_query = ""
+        return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path, new_query, ""))
+    except Exception:
+        return url
+
+
+def format_folder_category(folder_name: str) -> str:
+    if SLUG_FOLDER_RE.match(folder_name):
+        return " ".join(part.capitalize() for part in re.split(r"[-_]+", folder_name) if part)
+    return folder_name
+
+
+def parse_sidecar_txt(txt_path: Path) -> dict:
+    """
+    解析与字幕同名的 .txt 文件：
+    - 任意行中的 http(s):// 链接都会自动提取进 videoUrls（支持直接粘贴 B 站/YouTube 分享文案）
+    - 支持可选前缀：标题:/title:、分类:/category:、备注:/notes:、标签:/tags:
+    """
+    result = {"title": "", "category": "", "notes": "", "tags": [], "videoUrls": []}
+    if not txt_path.exists() or not txt_path.is_file():
+        return result
+
+    text = decode_text(txt_path.read_bytes())
+    seen_urls: set[str] = set()
+
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+
+        # 提取行内所有网址
+        urls_in_line = URL_RE.findall(line)
+        for u in urls_in_line:
+            cleaned = clean_video_url(u)
+            if cleaned and cleaned not in seen_urls:
+                seen_urls.add(cleaned)
+                result["videoUrls"].append(cleaned)
+
+        # 解析可选键值对
+        kv_match = re.match(r"^(标题|title|分类|舞者|category|备注|说明|notes|标签|tags)\s*[:：]\s*(.+)$", line, re.IGNORECASE)
+        if kv_match:
+            key = kv_match.group(1).lower()
+            val = kv_match.group(2).strip()
+            if key in ("标题", "title"):
+                result["title"] = val
+            elif key in ("分类", "舞者", "category"):
+                result["category"] = val
+            elif key in ("备注", "说明", "notes"):
+                result["notes"] = val
+            elif key in ("标签", "tags"):
+                result["tags"] = [t.strip() for t in re.split(r"[,，、\s]+", val) if t.strip()]
+
+    return result
+
+
+def detect_bilingual(text: str, ext: str, filename: str = "") -> bool:
+    if re.search(r"双语|bilingual", filename, re.IGNORECASE):
+        return True
     sample_lines: list[str] = []
     if ext in (".ass", ".ssa"):
         for line in text.splitlines():
@@ -67,7 +162,8 @@ def detect_bilingual(text: str, ext: str) -> bool:
         elif has_foreign:
             foreign_lines += 1
 
-    return zh_lines >= 2 and foreign_lines >= 2
+    total = zh_lines + foreign_lines
+    return zh_lines >= 5 and foreign_lines >= 5 and (foreign_lines / max(1, total)) >= 0.2
 
 
 def load_meta() -> dict:
@@ -94,23 +190,35 @@ def build_index(meta: dict) -> list[dict]:
 
         rel_posix = file_path.relative_to(ROOT).as_posix()
         rel_inside = file_path.relative_to(SUBTITLES_DIR)
-        default_category = rel_inside.parts[0] if len(rel_inside.parts) > 1 else "未分类"
+        default_category = (
+            format_folder_category(rel_inside.parts[0]) if len(rel_inside.parts) > 1 else "未分类"
+        )
 
         raw_bytes = file_path.read_bytes()
         text = decode_text(raw_bytes)
-        is_bilingual = detect_bilingual(text, ext)
+        is_bilingual = detect_bilingual(text, ext, file_path.name)
+
+        # 读取同目录同名 .txt（优先于默认值，catalog-meta.json 可再覆盖）
+        sidecar = parse_sidecar_txt(file_path.with_suffix(".txt"))
 
         override = entries_meta.get(rel_posix) or entries_meta.get(rel_inside.as_posix()) or {}
         if not isinstance(override, dict):
             override = {}
 
-        title = override.get("title") or file_path.stem
-        category = override.get("category") or default_category
-        video_urls = override.get("videoUrls") or []
-        if isinstance(video_urls, str):
-            video_urls = [video_urls]
-        notes = override.get("notes") or ""
-        tags = override.get("tags") or []
+        title = override.get("title") or sidecar["title"] or file_path.stem
+        category = override.get("category") or sidecar["category"] or default_category
+        notes = override.get("notes") or sidecar["notes"] or ""
+        tags = override.get("tags") or sidecar["tags"] or []
+
+        # 合并 .txt 与 catalog-meta.json 中的视频链接并去重
+        merged_urls: list[str] = []
+        raw_override_urls = override.get("videoUrls") or []
+        if isinstance(raw_override_urls, str):
+            raw_override_urls = [raw_override_urls]
+        for u in list(sidecar["videoUrls"]) + list(raw_override_urls):
+            cleaned = clean_video_url(str(u))
+            if cleaned and cleaned not in merged_urls:
+                merged_urls.append(cleaned)
 
         stat = file_path.stat()
         mtime = datetime.datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d")
@@ -126,7 +234,7 @@ def build_index(meta: dict) -> list[dict]:
                 "sizeBytes": stat.st_size,
                 "updatedAt": mtime,
                 "path": rel_posix,
-                "videoUrls": [u for u in video_urls if str(u).strip()],
+                "videoUrls": merged_urls,
                 "notes": notes,
                 "tags": tags,
             }
@@ -184,7 +292,8 @@ def main() -> None:
     print("========================================")
     meta = load_meta()
     items = build_index(meta)
-    print(f"[1/3] 已生成 index.json：共收录 {len(items)} 份字幕")
+    linked_count = sum(1 for item in items if item["videoUrls"])
+    print(f"[1/3] 已生成 index.json：共收录 {len(items)} 份字幕（其中 {linked_count} 份已绑定原视频链接）")
 
     version, zip_path = build_version_and_zip(meta)
     print(f"[2/3] 已生成 version.json：当前插件版本 v{version}")

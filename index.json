@@ -2,7 +2,40 @@
   "name": "Ellie Ballet Subtitles",
   "owner": "ellieballet",
   "repo": "https://github.com/ellieballet/websub-ballet",
-  "updatedAt": "2026-12-26 01:03",
-  "count": 0,
-  "items": []
+  "updatedAt": "2026-12-26 01:22",
+  "count": 2,
+  "items": [
+    {
+      "id": "maria-alexandrova-2009-ticket-to-bolshoi-alexandrova-中文精排-ass",
+      "title": "Maria Alexandrova - 2009 Ticket to the Bolshoi（中文精排）",
+      "filename": "2009-ticket-to-bolshoi-alexandrova-中文精排.ass",
+      "category": "Maria Alexandrova",
+      "format": "ass",
+      "bilingual": false,
+      "sizeBytes": 20939,
+      "updatedAt": "2026-12-25",
+      "path": "subtitles/maria-alexandrova/2009-ticket-to-bolshoi-alexandrova-中文精排.ass",
+      "videoUrls": [
+        "https://www.bilibili.com/video/BV1jxBVB4EJ9/"
+      ],
+      "notes": "",
+      "tags": []
+    },
+    {
+      "id": "svetlana-lunkina-2009-ticket-to-bolshoi-lunkina-中文精排-ass",
+      "title": "Svetlana Lunkina - 2009 Ticket to the Bolshoi（中文精排）",
+      "filename": "2009-ticket-to-bolshoi-lunkina-中文精排.ass",
+      "category": "Svetlana Lunkina",
+      "format": "ass",
+      "bilingual": false,
+      "sizeBytes": 19681,
+      "updatedAt": "2026-12-25",
+      "path": "subtitles/svetlana-lunkina/2009-ticket-to-bolshoi-lunkina-中文精排.ass",
+      "videoUrls": [
+        "https://www.bilibili.com/video/BV1Y84y1P7wM/"
+      ],
+      "notes": "",
+      "tags": []
+    }
+  ]
 }

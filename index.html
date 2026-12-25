@@ -464,13 +464,20 @@
           actions.appendChild(dl);
 
           if (Array.isArray(item.videoUrls) && item.videoUrls.length > 0) {
-            const vid = document.createElement('a');
-            vid.className = 'vid-link';
-            vid.href = item.videoUrls[0];
-            vid.target = '_blank';
-            vid.rel = 'noopener';
-            vid.textContent = '原视频链接 ↗';
-            actions.appendChild(vid);
+            item.videoUrls.forEach((rawUrl, idx) => {
+              const vid = document.createElement('a');
+              vid.className = 'vid-link';
+              vid.href = rawUrl;
+              vid.target = '_blank';
+              vid.rel = 'noopener';
+              let label = '原视频链接';
+              if (/bilibili\.com|b23\.tv/i.test(rawUrl)) label = 'B站原视频';
+              else if (/youtube\.com|youtu\.be/i.test(rawUrl)) label = 'YouTube';
+              else if (/vk\.com|vkvideo\.ru/i.test(rawUrl)) label = 'VK 视频';
+              else if (/rutube\.ru/i.test(rawUrl)) label = 'RuTube';
+              vid.textContent = (item.videoUrls.length > 1 ? `${label} ${idx + 1}` : label) + ' ↗';
+              actions.appendChild(vid);
+            });
           }
 
           card.append(top, actions);

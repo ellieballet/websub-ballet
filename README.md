@@ -38,8 +38,8 @@
 <summary><strong>作者日常更新速查（ellieballet 自用）</strong></summary>
 
 ### 1. 新增或修改字幕
-1. 把 `.srt` / `.vtt` / `.ass` / `.ssa` 放进 `subtitles/`（推荐按舞者建子文件夹，如 `subtitles/Alexandrova/`）。
-2. （可选）如果想实现“打开某个视频网址时插件自动高亮匹配字幕”，在 `catalog-meta.json` 的 `entries` 里填上对应字幕路径和 `videoUrls`。
+1. 把 `.srt` / `.vtt` / `.ass` / `.ssa` 放进 `subtitles/`（推荐按舞者建子文件夹，如 `subtitles/maria-alexandrova/`）。
+2. （推荐）在字幕旁边新建一个**同名 `.txt` 文件**，把对应的视频网址（或直接把 B 站/YouTube 的分享文案）粘贴进去即可；也可以顺手写一行 `标题: xxx` 或 `备注: xxx`。脚本会自动提取并清理链接，网页会显示「B站原视频 ↗」，插件打开该视频时也会自动匹配字幕！
 3. 双击运行 **`双击更新字幕目录与打包插件.bat`**（自动刷新 `index.json`）。
 4. 打开 **GitHub Desktop** → 填一句更新说明 → 点 **Commit to main** → 点 **Push origin**，约 1 分钟后网页和所有人的插件都会同步最新字幕！
 
