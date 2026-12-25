@@ -14,10 +14,10 @@
 
 ## 安装方法（Chrome / Edge）
 
-1. 前往 [Releases 最新版本页面](https://github.com/ellieballet/websub-ballet/releases/latest) 下载 `WebSub-v*.zip` 并解压。
+1. 前往 [Releases 最新版本页面](https://github.com/ellieballet/websub-ballet/releases/latest) 下载 `WebSub-v*.zip`，右键解压到本地任意固定文件夹（可以直接解压到当前文件夹，得到目标文件夹 `web-subtitle-extension`）。
 2. 浏览器打开 `chrome://extensions/`（Edge 打开 `edge://extensions/`）。
 3. 开启右上角 **开发者模式**。
-4. 点击 **加载已解压的扩展程序**，选择解压后的 `web-subtitle-extension` 文件夹。
+4. 点击 **加载已解压的扩展程序**，选中解压后的文件夹（`web-subtitle-extension`）。
 5. 建议将工具栏的 `CC` 图标固定，刷新视频网页即可使用。
 
 ## 页面快捷键
