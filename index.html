@@ -133,6 +133,102 @@
     }
     .step-card h3 { font-size: 14.5px; margin-bottom: 4px; }
     .step-card p { font-size: 12.5px; color: var(--muted); }
+    .tutorial-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(240px, 310px) 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .tutorial-card {
+        grid-template-columns: 1fr;
+      }
+    }
+    .video-wrap {
+      border-radius: 14px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      aspect-ratio: 3 / 4;
+      width: 100%;
+      max-width: 310px;
+      margin: 0 auto;
+    }
+    .video-wrap video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      background: #020617;
+    }
+    .chapter-head {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 10px;
+    }
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .chapter-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(15, 23, 42, 0.56);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .chapter-btn:hover {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(96, 165, 250, 0.45);
+    }
+    .chapter-btn.active {
+      background: rgba(37, 99, 235, 0.28);
+      border-color: rgba(96, 165, 250, 0.72);
+      color: #ffffff;
+    }
+    .chapter-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .chapter-idx {
+      font-size: 11px;
+      font-weight: 700;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.22);
+      padding: 1px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .chapter-time {
+      font-size: 11.5px;
+      color: #94a3b8;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .tutorial-tip {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
     .section {
       margin-top: 28px;
     }
@@ -334,7 +430,10 @@
       <div class="hero-actions">
         <a id="btnDownloadExt" class="btn-primary" href="https://github.com/ellieballet/websub-ballet/releases/latest" target="_blank" rel="noopener">
           下载 WebSub 插件
-          <span id="verPill" class="ver-pill">v1.1.0</span>
+          <span id="verPill" class="ver-pill">v1.2.0</span>
+        </a>
+        <a class="btn-secondary" href="#tutorial">
+          视频教程 ▶
         </a>
         <a class="btn-secondary" href="https://github.com/ellieballet/websub-ballet" target="_blank" rel="noopener">
           GitHub 仓库 ↗
@@ -357,6 +456,59 @@
         <span class="step-num">步骤 3</span>
         <h3>一键看在线字幕或拖入本地字幕</h3>
         <p>打开视频页面，点工具栏 <code>CC</code> 图标 → 切到「在线字幕库」一键加载，或直接把本地字幕文件拖到视频画面上。</p>
+      </div>
+    </section>
+
+    <section id="tutorial" class="section">
+      <div class="section-head">
+        <h2>1 分钟安装与使用视频教程</h2>
+        <div class="meta-note">点击右侧步骤可直接跳转到对应操作画面</div>
+      </div>
+      <div class="tutorial-card">
+        <div class="video-wrap">
+          <video id="tutorialVideo" controls playsinline preload="metadata" poster="assets/tutorial-poster.jpg">
+            <source src="assets/websub-tutorial.mp4" type="video/mp4" />
+            您的浏览器暂不支持内嵌视频播放，请升级浏览器或<a href="assets/websub-tutorial.mp4">点击下载教程视频</a>。
+          </video>
+        </div>
+        <div>
+          <div class="chapter-head">操作步骤快捷跳转（共 56 秒）</div>
+          <div id="chapterList" class="chapter-list">
+            <button type="button" class="chapter-btn" data-time="2.3">
+              <span class="chapter-left"><span class="chapter-idx">1</span><span>打开工具页，点击下载插件</span></span>
+              <span class="chapter-time">00:02</span>
+            </button>
+            <button type="button" class="chapter-btn" data-time="7.1">
+              <span class="chapter-left"><span class="chapter-idx">2</span><span>下载插件压缩包并保存到本地</span></span>
+              <span class="chapter-time">00:07</span>
+            </button>
+            <button type="button" class="chapter-btn" data-time="14.8">
+              <span class="chapter-left"><span class="chapter-idx">3</span><span>右键解压，得到 web-subtitle-extension</span></span>
+              <span class="chapter-time">00:15</span>
+            </button>
+            <button type="button" class="chapter-btn" data-time="19.9">
+              <span class="chapter-left"><span class="chapter-idx">4</span><span>开启「开发者模式」并点加载扩展</span></span>
+              <span class="chapter-time">00:20</span>
+            </button>
+            <button type="button" class="chapter-btn" data-time="26.5">
+              <span class="chapter-left"><span class="chapter-idx">5</span><span>选中解压后的文件夹，完成安装</span></span>
+              <span class="chapter-time">00:26</span>
+            </button>
+            <button type="button" class="chapter-btn" data-time="33.8">
+              <span class="chapter-left"><span class="chapter-idx">6</span><span>回到字幕库搜视频名，点击「B站原视频」</span></span>
+              <span class="chapter-time">00:34</span>
+            </button>
+            <button type="button" class="chapter-btn" data-time="40.7">
+              <span class="chapter-left"><span class="chapter-idx">7</span><span>点工具图标 → 在线字幕库搜视频名 → 一键加载</span></span>
+              <span class="chapter-time">00:41</span>
+            </button>
+            <button type="button" class="chapter-btn" data-time="50.3">
+              <span class="chapter-left"><span class="chapter-idx">8</span><span>外挂字幕加载成功效果预览</span></span>
+              <span class="chapter-time">00:50</span>
+            </button>
+          </div>
+          <div class="tutorial-tip">提示：可点击视频右下角全屏放大观看；看视频时按 <code>Alt+M</code> 还能随时呼出全屏微调条。</div>
+        </div>
       </div>
     </section>
 
@@ -606,6 +758,28 @@
       }
 
       searchInput.addEventListener('input', renderList);
+
+      // Video tutorial chapter jump & active highlight
+      const tutorialVideo = document.getElementById('tutorialVideo');
+      const chapterButtons = Array.from(document.querySelectorAll('#chapterList .chapter-btn'));
+      if (tutorialVideo && chapterButtons.length > 0) {
+        chapterButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sec = parseFloat(btn.dataset.time) || 0;
+            tutorialVideo.currentTime = sec;
+            tutorialVideo.play().catch(() => {});
+          });
+        });
+        tutorialVideo.addEventListener('timeupdate', () => {
+          const ct = tutorialVideo.currentTime || 0;
+          let activeIdx = -1;
+          for (let i = 0; i < chapterButtons.length; i++) {
+            const t = parseFloat(chapterButtons[i].dataset.time) || 0;
+            if (ct >= t - 0.15) activeIdx = i;
+          }
+          chapterButtons.forEach((b, idx) => b.classList.toggle('active', idx === activeIdx));
+        });
+      }
 
       fetch('version.json?t=' + Date.now())
         .then((r) => (r.ok ? r.json() : null))
