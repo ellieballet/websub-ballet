@@ -1,0 +1,108 @@
+﻿[Script Info]
+ScriptType: v4.00+
+PlayResX: 1440
+PlayResY: 1080
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Microsoft YaHei,56,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,2.5,1.0,2,42,42,36,1
+Style: CardNote,Microsoft YaHei,40,&H00D8F4FF,&H000000FF,&H00000000,&H80000000,0,0,0,0,100,100,1,0,1,2.2,1.0,3,36,36,36,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:04.40,CardNote,,0,0,0,,{\an3\pos(1315,860)\fad(180,180)}P. Tchaikovsky\N《天鹅湖》
+Dialogue: 1,0:00:08.50,0:00:13.40,CardNote,,0,0,0,,{\an3\pos(1315,860)\fad(180,180)}Ekaterina Krysanova
+Dialogue: 0,0:00:13.20,0:00:18.02,Default,,0,0,0,,今天是Ekaterina Krysanova在《天鹅湖》中
+Dialogue: 0,0:00:18.02,0:00:20.85,Default,,0,0,0,,饰演Odette-Odile的首演
+Dialogue: 0,0:00:20.85,0:00:22.68,Default,,0,0,0,,准确说是莫斯科舞台首演
+Dialogue: 0,0:00:22.68,0:00:25.34,Default,,0,0,0,,因为之前随团赴德国巴登-巴登巡演
+Dialogue: 1,0:00:23.00,0:00:27.20,CardNote,,0,0,0,,{\an2\pos(720,800)\fad(180,180)}Alexei Ratmansky · 芭蕾舞团艺术总监
+Dialogue: 0,0:00:25.34,0:00:26.01,Default,,0,0,0,,她已跳过
+Dialogue: 0,0:00:26.01,0:00:29.50,Default,,0,0,0,,我认为这是剧院生活中一件非常令人瞩目的盛事
+Dialogue: 0,0:00:37.50,0:00:40.23,Default,,0,0,0,,Katya跳得太出色了，真的
+Dialogue: 0,0:00:40.23,0:00:43.54,Default,,0,0,0,,从戏路来说，这原本似乎不完全属于她
+Dialogue: 0,0:00:43.54,0:00:47.05,Default,,0,0,0,,所以不论是老师还是同行们都曾有过疑虑
+Dialogue: 0,0:00:47.05,0:00:50.56,Default,,0,0,0,,但她演绎得极具个人特色，非常真挚动人
+Dialogue: 0,0:00:50.56,0:00:54.27,Default,,0,0,0,,而且技术水准极高——我觉得在技术上非常
+Dialogue: 0,0:00:54.27,0:00:55.05,Default,,0,0,0,,非常过硬
+Dialogue: 0,0:00:55.05,0:00:56.80,Default,,0,0,0,,这是一场精彩的首演
+Dialogue: 0,0:01:04.20,0:01:06.21,Default,,0,0,0,,演完之后说话都好费劲
+Dialogue: 0,0:01:06.21,0:01:10.44,Default,,0,0,0,,我都不知该说什么……心里既装满了激动的情绪
+Dialogue: 1,0:01:08.00,0:01:12.50,CardNote,,0,0,0,,{\an2\pos(720,840)\fad(180,180)}Ekaterina Krysanova
+Dialogue: 0,0:01:10.44,0:01:12.25,Default,,0,0,0,,呼吸也还没平复过来
+Dialogue: 0,0:01:12.25,0:01:15.87,Default,,0,0,0,,不过这真是我人生中第二个最幸福的日子
+Dialogue: 0,0:01:15.87,0:01:18.09,Default,,0,0,0,,第一个是首演《睡美人》
+Dialogue: 0,0:01:18.09,0:01:20.50,Default,,0,0,0,,今天就是我的第二个幸福日
+Dialogue: 0,0:01:20.80,0:01:22.28,Default,,0,0,0,,这部作品是和我的指导老师
+Dialogue: 0,0:01:22.28,0:01:26.48,Default,,0,0,0,,Svetlana Dzantemirovna Adyrkhayeva
+Dialogue: 0,0:01:26.48,0:01:27.35,Default,,0,0,0,,共同打磨出来的
+Dialogue: 0,0:01:27.35,0:01:28.46,Default,,0,0,0,,我可以毫不夸张地说
+Dialogue: 0,0:01:28.46,0:01:29.94,Default,,0,0,0,,其中百分之八十都要归功于
+Dialogue: 0,0:01:29.94,0:01:32.66,Default,,0,0,0,,Svetlana Dzantemirovna
+Dialogue: 0,0:01:32.66,0:01:35.25,Default,,0,0,0,,她包容着我的一切小情绪……我本来就容易紧张
+Dialogue: 0,0:01:35.25,0:01:37.48,Default,,0,0,0,,排练时总是为各种大大小小的事焦虑不已
+Dialogue: 0,0:01:37.48,0:01:41.31,Default,,0,0,0,,所以真的要深深感谢Svetlana Dzantemirovna
+Dialogue: 0,0:01:41.31,0:01:41.80,Default,,0,0,0,,谢谢您！
+Dialogue: 0,0:02:05.50,0:02:08.51,Default,,0,0,0,,在莫斯科登台永远如此，哪怕跳第五场
+Dialogue: 0,0:02:08.51,0:02:09.57,Default,,0,0,0,,第六场也一样
+Dialogue: 0,0:02:09.57,0:02:12.40,Default,,0,0,0,,在莫斯科的首秀永远是最让人紧张的
+Dialogue: 0,0:02:12.40,0:02:15.76,Default,,0,0,0,,而且我之前连一次大舞台走台排练都没赶上
+Dialogue: 0,0:02:15.76,0:02:18.41,Default,,0,0,0,,所以对我来说一切都跟头一回一样
+Dialogue: 0,0:02:18.41,0:02:20.88,Default,,0,0,0,,走上台就直接跳……地板不一样
+Dialogue: 0,0:02:20.88,0:02:22.83,Default,,0,0,0,,地胶和舞台坡度也不一样
+Dialogue: 0,0:02:22.83,0:02:26.19,Default,,0,0,0,,我当然不是找借口，只是因此心里更加忐忑
+Dialogue: 0,0:02:26.19,0:02:27.96,Default,,0,0,0,,加上除了观众席坐满人
+Dialogue: 0,0:02:27.96,0:02:29.73,Default,,0,0,0,,侧幕里也站着好多同行
+Dialogue: 0,0:02:29.73,0:02:32.38,Default,,0,0,0,,每当剧院里的同事们在台边看你跳
+Dialogue: 0,0:02:32.38,0:02:34.50,Default,,0,0,0,,那永远是一场最严峻的大考
+Dialogue: 0,0:02:54.50,0:02:59.25,Default,,0,0,0,,她非常勤奋刻苦，和她一起排练很顺畅
+Dialogue: 0,0:02:59.25,0:03:02.88,Default,,0,0,0,,我一直认为她能胜任这部舞剧
+Dialogue: 1,0:03:00.60,0:03:05.00,CardNote,,0,0,0,,{\an2\pos(720,825)\fad(180,180)}Svetlana Adyrkhayeva · 芭蕾舞排练指导
+Dialogue: 0,0:03:02.88,0:03:07.91,Default,,0,0,0,,不过在白鹅幕上我之前确实有过些许顾虑
+Dialogue: 0,0:03:07.91,0:03:11.26,Default,,0,0,0,,但无论如何我们全都克服了
+Dialogue: 0,0:03:11.26,0:03:13.77,Default,,0,0,0,,也在今晚展现了出来
+Dialogue: 0,0:03:13.77,0:03:19.08,Default,,0,0,0,,当然，俗话说艺无止境，我们还会继续打磨
+Dialogue: 0,0:03:19.08,0:03:20.20,Default,,0,0,0,,精益求精
+Dialogue: 1,0:03:25.80,0:03:30.60,CardNote,,0,0,0,,{\an3\pos(1315,860)\fad(180,180)}Ekaterina Krysanova\NDmitry Gudanov
+Dialogue: 0,0:04:00.00,0:04:03.99,Default,,0,0,0,,Svetlana Dzantemirovna说她曾有过顾虑
+Dialogue: 1,0:04:02.00,0:04:06.60,CardNote,,0,0,0,,{\an2\pos(720,840)\fad(180,180)}Ekaterina Krysanova
+Dialogue: 0,0:04:03.99,0:04:06.61,Default,,0,0,0,,其实我自己对白鹅幕的顾虑才叫巨大无比呢
+Dialogue: 0,0:04:06.61,0:04:10.74,Default,,0,0,0,,但Svetlana Dzantemirovna帮我打破了心结
+Dialogue: 0,0:04:10.74,0:04:11.98,Default,,0,0,0,,可以说硬是让我相信
+Dialogue: 0,0:04:11.98,0:04:14.05,Default,,0,0,0,,这个角色属于我，它与我内心契合
+Dialogue: 0,0:04:14.05,0:04:15.01,Default,,0,0,0,,我完全跳得出来
+Dialogue: 0,0:04:15.01,0:04:16.80,Default,,0,0,0,,而且还能从中获得极大的愉悦
+Dialogue: 0,0:04:40.50,0:04:42.25,Default,,0,0,0,,她表现得非常棒
+Dialogue: 0,0:04:42.25,0:04:45.75,Default,,0,0,0,,这是所有古典芭蕾中最难的一部
+Dialogue: 1,0:04:45.00,0:04:49.50,CardNote,,0,0,0,,{\an2\pos(720,825)\fad(180,180)}Svetlana Adyrkhayeva · 芭蕾舞排练指导
+Dialogue: 0,0:04:45.75,0:04:51.50,Default,,0,0,0,,因为要同时塑造Odette和Odile两个形象
+Dialogue: 0,0:04:51.50,0:04:54.75,Default,,0,0,0,,绝非易事，既要上身松弛舒展
+Dialogue: 0,0:04:54.75,0:04:58.50,Default,,0,0,0,,双臂化作羽翼……总之，我很满意
+Dialogue: 1,0:05:01.30,0:05:06.10,CardNote,,0,0,0,,{\an3\pos(1315,860)\fad(180,180)}Ekaterina Krysanova\NDmitry Gudanov
+Dialogue: 0,0:05:23.00,0:05:24.84,Default,,0,0,0,,这部舞剧真的非常、非常难
+Dialogue: 0,0:05:24.84,0:05:26.07,Default,,0,0,0,,我毫不避讳这么说
+Dialogue: 1,0:05:25.30,0:05:29.80,CardNote,,0,0,0,,{\an2\pos(720,840)\fad(180,180)}Ekaterina Krysanova
+Dialogue: 0,0:05:26.07,0:05:28.37,Default,,0,0,0,,它大概是每一位芭蕾女舞者的梦想
+Dialogue: 0,0:05:28.37,0:05:29.60,Default,,0,0,0,,大家都以此为目标
+Dialogue: 0,0:05:29.60,0:05:30.36,Default,,0,0,0,,在这个年纪
+Dialogue: 0,0:05:30.36,0:05:34.20,Default,,0,0,0,,多亏了Svetlana Dzantemirovna
+Dialogue: 0,0:05:34.20,0:05:36.50,Default,,0,0,0,,我才能圆梦登台，我实在太幸福了
+Dialogue: 0,0:06:03.80,0:06:05.91,Default,,0,0,0,,今天的一切都像头一回一样
+Dialogue: 0,0:06:05.91,0:06:08.02,Default,,0,0,0,,最有趣的是，我的腿固然累
+Dialogue: 0,0:06:08.02,0:06:09.43,Default,,0,0,0,,但在第三幕上场前
+Dialogue: 0,0:06:09.43,0:06:11.36,Default,,0,0,0,,胳膊累得一点也不比腿轻
+Dialogue: 0,0:06:11.36,0:06:13.47,Default,,0,0,0,,肩膀这儿简直快要断掉了！
+Dialogue: 0,0:06:13.47,0:06:15.76,Default,,0,0,0,,我请按摩师过来帮忙，他问我
+Dialogue: 0,0:06:15.76,0:06:16.81,Default,,0,0,0,,“哪条腿？”
+Dialogue: 0,0:06:16.81,0:06:17.36,Default,,0,0,0,,我说
+Dialogue: 0,0:06:17.36,0:06:19.12,Default,,0,0,0,,“不是腿，是胳膊！”
+Dialogue: 0,0:06:19.12,0:06:21.58,Default,,0,0,0,,跳这部剧浑身上下都要调动起来
+Dialogue: 0,0:06:21.58,0:06:24.20,Default,,0,0,0,,整个身体——甚至连睫毛都在发力！
+Dialogue: 0,0:06:25.20,0:06:26.84,Default,,0,0,0,,Katya跳得太精彩了
+Dialogue: 0,0:06:26.84,0:06:28.63,Default,,0,0,0,,祝贺她，祝贺她的指导老师
+Dialogue: 1,0:06:28.00,0:06:32.20,CardNote,,0,0,0,,{\an2\pos(720,800)\fad(180,180)}Alexei Ratmansky · 芭蕾舞团艺术总监
+Dialogue: 0,0:06:28.63,0:06:30.42,Default,,0,0,0,,也祝贺剧院里的每一位同事
+Dialogue: 0,0:06:30.42,0:06:32.80,Default,,0,0,0,,共同见证了这样一场精彩的艺术盛事
+Dialogue: 1,0:06:35.80,0:06:41.40,CardNote,,0,0,0,,{\an8\pos(720,960)\fad(180,180)}俄罗斯莫斯科大剧院影视工作室\N应“文化”国家广播电视台委托制作，2007年

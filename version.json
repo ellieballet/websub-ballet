@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "notes": "在线字幕库支持直接搜索视频名称（容错标点与网站后缀）、卡片展示对应视频名、取消旧清单缓存并提升匹配准确度。",
   "downloadUrl": "https://github.com/ellieballet/websub-ballet/releases/latest",
   "siteUrl": "https://ellieballet.github.io/websub-ballet/"

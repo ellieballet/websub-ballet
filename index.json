@@ -2,9 +2,28 @@
   "name": "Ellie Ballet Subtitles",
   "owner": "ellieballet",
   "repo": "https://github.com/ellieballet/websub-ballet",
-  "updatedAt": "2026-12-26 22:10",
-  "count": 3,
+  "updatedAt": "2026-12-27 02:04",
+  "count": 4,
   "items": [
+    {
+      "id": "ekaterina-krysanova-2007-krysanova-swan-lake-debut-中文精排-ass",
+      "title": "2007年Ekaterina Krysanova在莫斯科debut《天鹅湖》的纪录片",
+      "filename": "2007-krysanova-swan-lake-debut-中文精排.ass",
+      "category": "Ekaterina Krysanova",
+      "format": "ass",
+      "bilingual": false,
+      "sizeBytes": 9515,
+      "updatedAt": "2026-12-27",
+      "path": "subtitles/ekaterina-krysanova/2007-krysanova-swan-lake-debut-中文精排.ass",
+      "videoTitles": [
+        "2007年Ekaterina Krysanova在莫斯科debut《天鹅湖》的纪录片"
+      ],
+      "videoUrls": [
+        "https://www.bilibili.com/video/BV1uUP5zDEMb/"
+      ],
+      "notes": "",
+      "tags": []
+    },
     {
       "id": "maria-alexandrova-2009-ticket-to-bolshoi-alexandrova-中文精排-ass",
       "title": "Maria Alexandrova - 2009 Ticket to the Bolshoi（中文精排）",
