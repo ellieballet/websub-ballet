@@ -2,8 +2,8 @@
   "name": "Ellie Ballet Subtitles",
   "owner": "ellieballet",
   "repo": "https://github.com/ellieballet/websub-ballet",
-  "updatedAt": "2026-12-26 17:12",
-  "count": 2,
+  "updatedAt": "2026-12-26 22:10",
+  "count": 3,
   "items": [
     {
       "id": "maria-alexandrova-2009-ticket-to-bolshoi-alexandrova-中文精排-ass",
@@ -20,6 +20,25 @@
       ],
       "videoUrls": [
         "https://www.bilibili.com/video/BV1jxBVB4EJ9/"
+      ],
+      "notes": "",
+      "tags": []
+    },
+    {
+      "id": "nina-kaptsova-nina-kaptsova-2001-中文精排-ass",
+      "title": "Nina Kaptsova - 2001 采访（中文精排）",
+      "filename": "nina-kaptsova-2001-中文精排.ass",
+      "category": "Nina Kaptsova",
+      "format": "ass",
+      "bilingual": false,
+      "sizeBytes": 19624,
+      "updatedAt": "2026-12-26",
+      "path": "subtitles/nina-kaptsova/nina-kaptsova-2001-中文精排.ass",
+      "videoTitles": [
+        "Nina Kaptsova 采访 2001"
+      ],
+      "videoUrls": [
+        "https://www.bilibili.com/video/BV1mj411h7E5/"
       ],
       "notes": "",
       "tags": []
