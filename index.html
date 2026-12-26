@@ -428,10 +428,19 @@
         });
       }
 
-      function normalizeSearchText(str) {
+      const SEARCH_STOP_WORDS = new Set(['the', 'a', 'an', 'of', 'to', 'in', 'on', 'at', 'for', 'and', 'with']);
+
+      function stripSiteTitleSuffix(str) {
         return String(str || '')
+          .replace(/https?:\/\/\S+/gi, ' ')
+          .replace(/[_|\-—–\s]*(哔哩哔哩|bilibili|youtube|vk\s*video|rutube)\b.*$/gi, ' ')
+          .trim();
+      }
+
+      function normalizeSearchText(str) {
+        return stripSiteTitleSuffix(str)
           .toLowerCase()
-          .replace(/[【】\[\]()（）《》<>「」『』.,，。:：;；!！?？\-_—/|]+/g, ' ')
+          .replace(/[【】\[\]()（）《》<>「」『』.,，。:：;；!！?？\-_—/|·•~～'"]+/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
       }
@@ -466,20 +475,38 @@
 
         if (rawHaystack.includes(qLower)) return true;
 
-        // 2. 去掉网址和标点后按分词匹配（支持乱序关键词、忽略【】符号差异）
-        const cleanQuery = normalizeSearchText(q.replace(/https?:\/\/\S+/gi, ' '));
+        // 2. 去掉网址、网站后缀和标点后按无空格与分词匹配
+        const cleanQuery = normalizeSearchText(q);
         if (!cleanQuery) return false;
         const normHaystack = normalizeSearchText(rawHaystack);
         if (normHaystack.includes(cleanQuery)) return true;
 
-        const tokens = cleanQuery.split(' ').filter(Boolean);
-        return tokens.length > 0 && tokens.every((tk) => normHaystack.includes(tk));
+        const compactQuery = cleanQuery.replace(/\s+/g, '');
+        const compactHaystack = normHaystack.replace(/\s+/g, '');
+        if (compactQuery.length >= 2 && compactHaystack.includes(compactQuery)) return true;
+
+        if (
+          compactQuery.length >= 6 &&
+          vTitleList.some((vt) => {
+            const vtCompact = normalizeSearchText(vt).replace(/\s+/g, '');
+            return vtCompact.length >= 4 && compactQuery.includes(vtCompact);
+          })
+        ) {
+          return true;
+        }
+
+        const allTokens = cleanQuery.split(' ').filter(Boolean);
+        const meaningful = allTokens.filter((tk) => !SEARCH_STOP_WORDS.has(tk));
+        const tokens = meaningful.length > 0 ? meaningful : allTokens;
+        if (tokens.length === 0) return false;
+        const hitCount = tokens.filter((tk) => normHaystack.includes(tk) || compactHaystack.includes(tk)).length;
+        return hitCount === tokens.length || (tokens.length >= 3 && hitCount / tokens.length >= 0.75);
       }
 
       function renderList() {
         const kw = (searchInput.value || '').trim();
         const filtered = allItems.filter((item) => {
-          if (activeCategory !== 'ALL' && item.category !== activeCategory) return false;
+          if (!kw && activeCategory !== 'ALL' && item.category !== activeCategory) return false;
           return matchesQuery(item, kw);
         });
 

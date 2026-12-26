@@ -7,6 +7,7 @@
 
   const SETTINGS_KEY = 'websub_settings_v1';
   const REPO_BASE_KEY = 'websub_repo_base_v1';
+  const CATALOG_CACHE_KEY = 'websub_catalog_cache_v1';
   const UPDATE_CACHE_KEY = 'websub_update_cache_v1';
   const DISMISSED_VER_KEY = 'websub_dismissed_version_v1';
 
@@ -79,6 +80,7 @@
 
   let activeTabId = null;
   let activeTabUrl = '';
+  let activeTabTitle = '';
   let selectedFrameId = 0;
   let currentFrames = [];
   let repoBaseUrl = DEFAULT_REPO_BASE;
@@ -302,18 +304,52 @@
     }
   }
 
+  const SEARCH_STOP_WORDS = new Set(['the', 'a', 'an', 'of', 'to', 'in', 'on', 'at', 'for', 'and', 'with']);
+
+  function stripSiteTitleSuffix(str) {
+    return String(str || '')
+      .replace(/https?:\/\/\S+/gi, ' ')
+      .replace(/[_|\-—–\s]*(哔哩哔哩|bilibili|youtube|vk\s*video|rutube)\b.*$/gi, ' ')
+      .trim();
+  }
+
+  function normalizeSearchText(str) {
+    return stripSiteTitleSuffix(str)
+      .toLowerCase()
+      .replace(/[【】\[\]()（）《》<>「」『』.,，。:：;；!！?？\-_—/|·•~～'"]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function toCompactText(str) {
+    return normalizeSearchText(str).replace(/\s+/g, '');
+  }
+
   function isItemMatchedToCurrentTab(item) {
-    if (!activeTabUrl || !item || !Array.isArray(item.videoUrls) || item.videoUrls.length === 0) {
-      return false;
+    if (!item) return false;
+    if (activeTabUrl && Array.isArray(item.videoUrls) && item.videoUrls.length > 0) {
+      const curNorm = normalizeForMatch(activeTabUrl);
+      const curRaw = activeTabUrl.toLowerCase();
+      const urlMatched = item.videoUrls.some((u) => {
+        const target = String(u || '').trim();
+        if (!target) return false;
+        const norm = normalizeForMatch(target);
+        return (norm && curNorm === norm) || curRaw.includes(target.toLowerCase());
+      });
+      if (urlMatched) return true;
     }
-    const curNorm = normalizeForMatch(activeTabUrl);
-    const curRaw = activeTabUrl.toLowerCase();
-    return item.videoUrls.some((u) => {
-      const target = String(u || '').trim();
-      if (!target) return false;
-      const norm = normalizeForMatch(target);
-      return (norm && curNorm === norm) || curRaw.includes(target.toLowerCase());
-    });
+
+    // Fallback: match by current browser tab title against videoTitles
+    if (activeTabTitle && Array.isArray(item.videoTitles) && item.videoTitles.length > 0) {
+      const tabCompact = toCompactText(activeTabTitle);
+      if (tabCompact.length >= 6) {
+        return item.videoTitles.some((vt) => {
+          const vtCompact = toCompactText(vt);
+          return vtCompact.length >= 6 && (tabCompact.includes(vtCompact) || vtCompact.includes(tabCompact));
+        });
+      }
+    }
+    return false;
   }
 
   function resolveSubtitleUrl(itemPath) {
@@ -347,23 +383,21 @@
     }
   }
 
-  function normalizeSearchText(str) {
-    return String(str || '')
-      .toLowerCase()
-      .replace(/[【】\[\]()（）《》<>「」『』.,，。:：;；!！?？\-_—/|]+/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
-  function matchesLibraryQuery(item, rawQuery) {
+  function scoreLibraryQuery(item, rawQuery) {
     const q = String(rawQuery || '').trim();
-    if (!q) return true;
+    if (!q) return 1;
+
     const urlList = Array.isArray(item.videoUrls) ? item.videoUrls : [];
     const vTitleList = Array.isArray(item.videoTitles) ? item.videoTitles : [];
 
+    // 1. Direct BV / YouTube ID match (works even when pasting full share text)
     const qBv = q.match(/BV[0-9A-Za-z]+/i);
     if (qBv && urlList.some((u) => u.toLowerCase().includes(qBv[0].toLowerCase()))) {
-      return true;
+      return 100;
+    }
+    const qYt = q.match(/(?:v=|youtu\.be\/)([0-9A-Za-z_-]{6,})/i);
+    if (qYt && urlList.some((u) => u.includes(qYt[1]))) {
+      return 100;
     }
 
     const rawHaystack = [
@@ -378,32 +412,65 @@
       .join(' ')
       .toLowerCase();
 
-    if (rawHaystack.includes(q.toLowerCase())) return true;
-    const cleanQuery = normalizeSearchText(q.replace(/https?:\/\/\S+/gi, ' '));
-    if (!cleanQuery) return false;
+    if (rawHaystack.includes(q.toLowerCase())) return 90;
+
+    // 2. Normalized & compact (space/punctuation-insensitive) match
+    const normQuery = normalizeSearchText(q);
+    if (!normQuery) return 0;
     const normHaystack = normalizeSearchText(rawHaystack);
-    if (normHaystack.includes(cleanQuery)) return true;
-    const tokens = cleanQuery.split(' ').filter(Boolean);
-    return tokens.length > 0 && tokens.every((tk) => normHaystack.includes(tk));
+    if (normHaystack.includes(normQuery)) return 85;
+
+    const compactQuery = normQuery.replace(/\s+/g, '');
+    const compactHaystack = normHaystack.replace(/\s+/g, '');
+    if (compactQuery.length >= 2 && compactHaystack.includes(compactQuery)) return 80;
+
+    // If user pasted a longer tab title that contains one of the saved videoTitles
+    if (
+      compactQuery.length >= 6 &&
+      vTitleList.some((vt) => {
+        const vtCompact = toCompactText(vt);
+        return vtCompact.length >= 4 && compactQuery.includes(vtCompact);
+      })
+    ) {
+      return 78;
+    }
+
+    // 3. Token-based matching (ignoring common English stop words like "the", "to")
+    const allTokens = normQuery.split(' ').filter(Boolean);
+    const meaningful = allTokens.filter((tk) => !SEARCH_STOP_WORDS.has(tk));
+    const tokens = meaningful.length > 0 ? meaningful : allTokens;
+    if (tokens.length === 0) return 0;
+
+    let hitCount = 0;
+    for (const tk of tokens) {
+      if (normHaystack.includes(tk) || compactHaystack.includes(tk)) {
+        hitCount++;
+      }
+    }
+    if (hitCount === tokens.length) return 70;
+    if (tokens.length >= 3 && hitCount / tokens.length >= 0.75) return 50;
+    return 0;
   }
 
   function renderLibraryList() {
     const keyword = (ui.libSearch.value || '').trim();
     const enriched = catalogItems.map((item) => ({
       item,
-      matched: isItemMatchedToCurrentTab(item)
+      matched: isItemMatchedToCurrentTab(item),
+      score: scoreLibraryQuery(item, keyword)
     }));
 
     const hasAnyMatch = enriched.some((e) => e.matched);
     ui.libMatchDot.hidden = !hasAnyMatch;
 
-    const filtered = enriched.filter(({ item }) => {
-      if (selectedCategory !== 'ALL' && item.category !== selectedCategory) return false;
-      return matchesLibraryQuery(item, keyword);
+    const filtered = enriched.filter(({ item, score }) => {
+      // When typing a search query, search across all categories so nothing is hidden
+      if (!keyword && selectedCategory !== 'ALL' && item.category !== selectedCategory) return false;
+      return score > 0;
     });
 
-    // Sort matched items to the very top
-    filtered.sort((a, b) => Number(b.matched) - Number(a.matched));
+    // Sort matched items and higher relevance scores to the top
+    filtered.sort((a, b) => Number(b.matched) - Number(a.matched) || b.score - a.score);
 
     ui.libList.textContent = '';
     if (filtered.length === 0) {
@@ -427,6 +494,14 @@
       const titleEl = document.createElement('div');
       titleEl.className = 'lib-item-title';
       titleEl.textContent = item.title || item.filename || '未命名字幕';
+      main.appendChild(titleEl);
+
+      if (Array.isArray(item.videoTitles) && item.videoTitles.length > 0) {
+        const vTitleEl = document.createElement('div');
+        vTitleEl.className = 'lib-item-video';
+        vTitleEl.textContent = `对应视频：${item.videoTitles.join(' / ')}`;
+        main.appendChild(vTitleEl);
+      }
 
       const meta = document.createElement('div');
       meta.className = 'lib-item-meta';
@@ -456,7 +531,7 @@
         meta.appendChild(bTag);
       }
 
-      main.append(titleEl, meta);
+      main.appendChild(meta);
 
       const loadBtn = document.createElement('button');
       loadBtn.className = 'lib-load-btn';
@@ -508,21 +583,36 @@
     }
   }
 
-  async function fetchOnlineCatalog(force = false) {
+  async function fetchOnlineCatalog() {
     ui.libStatus.textContent = '正在同步在线字幕库...';
     try {
-      const url = `${repoBaseUrl}index.json${force ? `?t=${Date.now()}` : ''}`;
-      const resp = await fetch(url, { cache: force ? 'no-store' : 'default' });
+      // Always bypass stale HTTP cache so newly added subtitles/videoTitles appear immediately
+      const url = `${repoBaseUrl}index.json?t=${Date.now()}`;
+      const resp = await fetch(url, { cache: 'no-store' });
       if (!resp.ok) {
         throw new Error(`HTTP ${resp.status}`);
       }
       const data = await resp.json();
       catalogItems = Array.isArray(data.items) ? data.items : [];
+      await chrome.storage.local.set({ [CATALOG_CACHE_KEY]: data }).catch(() => {});
       const updated = data.updatedAt ? ` · 更新于 ${data.updatedAt}` : '';
       ui.libStatus.textContent = `共 ${catalogItems.length} 份在线字幕${updated}`;
       renderCategoryPills();
       renderLibraryList();
     } catch (_) {
+      // Fallback to last cached catalog if offline
+      const cached = await chrome.storage.local
+        .get([CATALOG_CACHE_KEY])
+        .then((s) => s && s[CATALOG_CACHE_KEY])
+        .catch(() => null);
+      if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+        catalogItems = cached.items;
+        ui.libStatus.textContent = `离线缓存 · 共 ${catalogItems.length} 份字幕（点击 ↻ 重新同步）`;
+        renderCategoryPills();
+        renderLibraryList();
+        return;
+      }
+
       catalogItems = [];
       ui.libCategoryBar.textContent = '';
       ui.libList.textContent = '';
@@ -554,6 +644,7 @@
       } else {
         activeTabId = tab.id;
         activeTabUrl = tab.url || '';
+        activeTabTitle = tab.title || '';
 
         if (/^(chrome|edge|about|chrome-extension):/i.test(activeTabUrl)) {
           applyStatusToUI(null);

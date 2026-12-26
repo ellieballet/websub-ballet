@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "WebSub - 网页外挂字幕",
   "short_name": "WebSub",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "在任意视频网站加载本地或在线 SRT / VTT / ASS / SSA 字幕，自动同步播放进度、倍速与全屏，支持时间轴微调、样式定制、双语切换、在线字幕库与更新提醒。",
   "permissions": [
     "storage"

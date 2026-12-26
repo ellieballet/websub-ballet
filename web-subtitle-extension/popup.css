@@ -707,6 +707,14 @@ kbd {
   word-break: break-word;
 }
 
+.lib-item-video {
+  margin-top: 3px;
+  font-size: 11px;
+  color: #93c5fd;
+  word-break: break-word;
+  line-height: 1.35;
+}
+
 .lib-item-meta {
   display: flex;
   flex-wrap: wrap;
